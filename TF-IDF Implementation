@@ -1,0 +1,161 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "1c363515-e91b-4dba-852c-39448afa8e20",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import pandas as pd\n",
+    "import math # use for log function\n",
+    "from collections import Counter"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "d9810782-ea3a-4fcc-a817-e48f4d7a1339",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "file_path = \"Processed_Reviews.csv\"\n",
+    "df = pd.read_csv(file_path)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "c8279b95-8150-4ed5-b05b-170e03c564a8",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "tokenized_reviews = df['tokenized'].dropna().apply(eval)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "a7b14c02-cf1e-454c-92ed-819f4b3dd3ac",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def compute_tf(document):\n",
+    " word_count = Counter(document)\n",
+    " tf = {word: count / len(document) for word, count in word_count.items()}\n",
+    " return tf"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "69885eaa-cdbe-499d-91b7-f5fbee394cf2",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def compute_idf(documents):\n",
+    "    N = len(documents)  # Total number of documents\n",
+    "    idf = {}\n",
+    "    all_words = set(word for doc in documents for word in doc)  # Unique words\n",
+    "    \n",
+    "    for word in all_words:\n",
+    "        count = sum(1 for doc in documents if word in doc)\n",
+    "        idf[word] = math.log(N / count)\n",
+    "    \n",
+    "    return idf"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "id": "5502fd8e-dcef-45d9-89f2-f660dad215c9",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def compute_tfidf(document, idf):\n",
+    "    tfidf = {}\n",
+    "    tf = compute_tf(document)  # Get TF values for the document\n",
+    "    \n",
+    "    for word, tf_value in tf.items():\n",
+    "        tfidf[word] = tf_value * idf[word]  # Multiply TF and IDF\n",
+    "        \n",
+    "    return tfidf"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "id": "0cd0767e-5071-49f7-b59f-c37802a7c4b1",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "documents = tokenized_reviews.tolist()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "id": "b983daa7-ee95-4350-bad1-c5eb26a2641c",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "tf_data = [compute_tf(doc) for doc in documents]\n",
+    "tf_df = pd.DataFrame(tf_data).fillna(0)\n",
+    "tf_df.to_csv(\"tf_scores.csv\", index=False)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "id": "2c43e7fb-cf99-4e46-8260-632b2c5e0cdb",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "idf = compute_idf(documents)\n",
+    "idf_df = pd.DataFrame([idf]).fillna(0)\n",
+    "idf_df.to_csv(\"idf_scores.csv\", index=False)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "id": "985601c7-da66-403c-84f0-9519b31d03bd",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "tfidf_data = [compute_tfidf(doc, idf) for doc in documents]\n",
+    "tfidf_df = pd.DataFrame(tfidf_data).fillna(0)\n",
+    "tfidf_df.to_csv(\"tfidf_scores.csv\", index=False)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "9d314b62-0a2b-460b-9958-95d36a886a0e",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "anaconda-2025.12-py312",
+   "language": "python",
+   "name": "conda-env-anaconda-2025.12-py312-py"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.12"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}

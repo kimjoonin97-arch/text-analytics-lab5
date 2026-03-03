@@ -1,0 +1,196 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "a6a45813-91dd-4873-afb6-54bb44489d10",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from collections import Counter #count word occurrences\n",
+    "import pandas as pd"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "cc781fcd-5d32-4883-8e6b-8b2c1d0b22e1",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "file_path = \"Processed_Reviews.csv\"\n",
+    "df = pd.read_csv(file_path)\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "fe757609-8173-4608-a7d8-3a1212c416c1",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "tokenized_reviews = df['tokenized'].dropna().apply(eval)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "e3def5c9-3b1e-4cf2-a779-4298bbf78597",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "all_words = [word for review in tokenized_reviews for word in review]\n",
+    "unique_words = list(set(all_words))"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "c8610ad9-03ca-4be3-b98a-ec5637af76c3",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "word_freq = Counter(all_words)\n",
+    "sorted_word_freq = dict(sorted(word_freq.items(), key=lambda item: item[1],\n",
+    "reverse=True))"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "275665be-269f-4fdf-b0fb-f3e64979283e",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "document_vectors = []\n",
+    "for review in tokenized_reviews:\n",
+    " document_vector = [1 if word in review else 0 for word in sorted_word_freq.keys()]\n",
+    " document_vectors.append(document_vector)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "3d590ff2-a65c-413d-9d17-205200f9360e",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "doc_vectors_df = pd.DataFrame(document_vectors, columns=sorted_word_freq.keys())"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "81d0d9ac-a081-4ea5-b5ad-7bde1db00c4a",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "doc_vectors_df.to_csv(\"document_vectors.csv\", index=False)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "id": "2fe39078-3ca6-4887-9788-f83616effce2",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Word Frequency Table:\n",
+      "           Word  Frequency\n",
+      "0       product          7\n",
+      "1       quality          3\n",
+      "2         great          2\n",
+      "3       amazing          2\n",
+      "4          love          2\n",
+      "5       awesome          2\n",
+      "6          work          2\n",
+      "7     perfectly          2\n",
+      "8          life          2\n",
+      "9        expect          2\n",
+      "10       arrive          1\n",
+      "11         time          1\n",
+      "12    packaging          1\n",
+      "13        amaze          1\n",
+      "14          buy          1\n",
+      "15        phone          1\n",
+      "16           hz          1\n",
+      "17      display          1\n",
+      "18      totally          1\n",
+      "19        worth          1\n",
+      "20          wow          1\n",
+      "21          bit          1\n",
+      "22    expensive          1\n",
+      "23       laptop          1\n",
+      "24         fine          1\n",
+      "25        check          1\n",
+      "26         full          1\n",
+      "27       detail          1\n",
+      "28     purchase          1\n",
+      "29        happy          1\n",
+      "30      battery          1\n",
+      "31    excellent          1\n",
+      "32       charge          1\n",
+      "33        cable          1\n",
+      "34        short          1\n",
+      "35          can          1\n",
+      "36          not          1\n",
+      "37      believe          1\n",
+      "38         good          1\n",
+      "39         fast          1\n",
+      "40     delivery          1\n",
+      "41       honest          1\n",
+      "42         much          1\n",
+      "43           oh          1\n",
+      "44          god          1\n",
+      "45         best          1\n",
+      "46         ever          1\n",
+      "47          use          1\n",
+      "48         shoe          1\n",
+      "49  comfortable          1\n",
+      "50          fit          1\n",
+      "51       nicely          1\n",
+      "52          jog          1\n"
+     ]
+    }
+   ],
+   "source": [
+    "word_freq_df = pd.DataFrame(list(sorted_word_freq.items()), columns=[\"Word\",\n",
+    "\"Frequency\"])\n",
+    "print(\"Word Frequency Table:\")\n",
+    "print(word_freq_df)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "bbde02a8-d559-432f-949c-1ef7f8826763",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "anaconda-2025.12-py312",
+   "language": "python",
+   "name": "conda-env-anaconda-2025.12-py312-py"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.12"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
